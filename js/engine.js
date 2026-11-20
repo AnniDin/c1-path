@@ -391,5 +391,5 @@
   /* a rubber stamp for a finished task: decorative (the score and the words around it say the same), turned a little, and still when motion is reduced */
   const stamp = (text) => h('span', { class: 'stamp', 'aria-hidden': 'true' }, text);
   const recording = (it) => (it && it.audioId ? { type: 'audio', audioId: it.audioId, title: it.title, intro: it.intro, script: it.script } : null);
-  window.Engine = { h, quiz, R, recording, stamp, item: (it, n) => R[it.type](it, n), norm, matches, Speech, shuffle, diffWords, gapItem };
+  window.Engine = { h, quiz, R, recording, stamp, item: (it, n) => R[it.type](it, n), norm, matches, Speech, shuffle, diffWords, gapItem, feedback };
 })();

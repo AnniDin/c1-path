@@ -779,3 +779,15 @@ body.exam-focus { background-image: none; }
 @media (max-width: 560px) { .dg-compare { grid-template-columns: 1fr; } .dg-vs { justify-self: center; } .dg-crow { grid-template-columns: 1fr; } .dg-go { transform: rotate(90deg); justify-self: start; } }
 
 .vcard-hit { outline: 3px solid var(--accent); outline-offset: 3px; background: var(--accent-soft); }
+
+/* word order and the duel with Pica */
+.vg-built, .vg-bank { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+.vg-built { min-height: 3.2em; padding: 8px; border: 2px dashed var(--ink); align-items: center; }
+.vg-built.right { border-style: solid; border-color: #1e7e34; }
+.vg-built.wrong { border-style: solid; border-color: #c0392b; }
+.vg-chip { font: inherit; padding: 6px 12px; border: 2px solid var(--ink); background: var(--bg); color: var(--ink); cursor: pointer; }
+.vg-chip:hover, .vg-chip:focus-visible { border-color: var(--accent); }
+.duel-head { display: flex; align-items: center; gap: 14px; margin: 6px 0 12px; }
+.duel-pica { display: inline-block; width: 72px; height: 72px; }
+.duel-score { font-weight: 700; margin: .4em 0; }
+.duel-opts { display: grid; gap: 8px; margin: 10px 0; }

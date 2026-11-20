@@ -355,6 +355,11 @@ const check = (name, cond, info) => { if (cond) ok++; else { failed++; console.e
     check('a phrasal verb card shows its memory trick', /Memory trick: UP/.test(app.textContent) && !!sb.C1.phrasalTrick('come up with') && sb.C1.phrasalTrick('look after') === null);
     ['meaning', 'choose', 'type', 'mix'].forEach((m) => { sb.localStorage.setItem('c1path.cardstyle', m); st.cards = {}; st.seen = {}; st.newToday = {}; render('#/review/up'); check('flashcards asked "' + m + '" show a Show answer button', /Show answer/.test(app.textContent)); });
     sb.localStorage.removeItem('c1path.cardstyle');
+    /* 5b. the new vocabulary games open and show their first question */
+    render('#/vgames/order'); check('Word order shows shuffled words', /tap them back into order/.test(app.textContent) && /Tap the words in order/.test(app.textContent));
+    render('#/vgames/spot'); check('Spot the slip asks whether it sounds natural', /typical slip/.test(app.textContent));
+    render('#/vgames/duel'); check('the duel with Pica shows the score and a question', /You 0 – 0 Pica/.test(app.textContent) && /Round 1 of 5/.test(app.textContent));
+    render('#/vgames'); check('the games hub lists the new games', /Duel with Pica/.test(app.textContent) && /Word order/.test(app.textContent) && /Spot the slip/.test(app.textContent));
     /* 6. every typed exercise says what to do about contractions */
     ['kwt', 'cloze', 'wf'].forEach((pid) => { const p = sb.C1.practice.find((x) => x.id === pid); if (!p) return; render('#/practice/' + pid + '/0'); check('typed exercises (' + pid + ') state the contraction rule', /Contractions:/.test(app.textContent)); });
     /* 5. the game with just the cards of the session */

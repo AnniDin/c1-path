@@ -380,6 +380,12 @@ let notesDone = Promise.resolve();
     const bad = items.filter((it) => !it.why || !it.uid || (it.type === 'mcq' ? it.options.length !== 4 || new Set(it.options).size !== 4 || !(it.answer >= 0 && it.answer < 4) : !it.answers.length || it.answers.some((a) => !a.trim()) || !/___/.test(it.q)));
     eq('game "' + kind + '": 40 well formed questions from different cards', [items.length, uids.size, bad.length], [40, 40, 0]);
   }
+  /* word order: the shuffled words are exactly the words of the answer, and are not already in order */
+  const ord = G.build('order', all, 30, shuffle, exOf);
+  eq('game "order": well formed, the words are those of the sentence', [ord.length >= 20, ord.filter((it) => it.words.map((w) => w.t).sort().join(' ') !== it.answers[0].split(/\s+/).sort().join(' ') || it.words.every((w, i) => w.i === i)).length], [true, 0]);
+  /* spot the slip: two options, the right one matches natural or slip */
+  const D2 = device(['data/saythis.js', 'data/saythis2.js', 'data/saythis3.js', 'data/saythis4.js', 'js/vgames.js']), sp = D2.VGames.spot(12, shuffle);
+  eq('game "spot": 12 questions, two options, an explanation', [sp.length, sp.filter((it) => it.options.length !== 2 || !it.why || !(it.answer === 0 || it.answer === 1) || !/vs:/.test(it.uid)).length], [12, 0]);
   const g = G.build('gap', all, 5, shuffle, exOf)[0];
   eq('a fill-the-gap question hides the expression and accepts it', [/\[\[/.test(g.q), g.answers.length], [false, 1]);
   const t = G.build('type', all, 30, shuffle, exOf);
