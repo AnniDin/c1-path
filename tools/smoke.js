@@ -360,6 +360,8 @@ const check = (name, cond, info) => { if (cond) ok++; else { failed++; console.e
     render('#/vgames/spot'); check('Spot the slip asks whether it sounds natural', /typical slip/.test(app.textContent));
     render('#/vgames/duel'); check('the duel with Pica shows the score and a question', /You 0 – 0 Pica/.test(app.textContent) && /Round 1 of 5/.test(app.textContent));
     render('#/vgames'); check('the games hub lists the new games', /Duel with Pica/.test(app.textContent) && /Word order/.test(app.textContent) && /Spot the slip/.test(app.textContent));
+    render('#/vgames/say'); check('Say it opens with example sentences to say', /Say it/.test(app.textContent) && /Listen/.test(app.textContent));
+    render('#/plan'); check('the plan page lists the next 7 days', /Your next 7 days/.test(app.textContent) && /Today/.test(app.textContent));
     /* 6. every typed exercise says what to do about contractions */
     ['kwt', 'cloze', 'wf'].forEach((pid) => { const p = sb.C1.practice.find((x) => x.id === pid); if (!p) return; render('#/practice/' + pid + '/0'); check('typed exercises (' + pid + ') state the contraction rule', /Contractions:/.test(app.textContent)); });
     /* 5. the game with just the cards of the session */

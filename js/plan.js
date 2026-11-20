@@ -24,6 +24,24 @@
   };
   A.planPrompt = () => { const n = examDays(); return n != null && n >= 0 ? null : h('section', {}, h('h2', {}, 'Exam plan'), h('div', { class: 'pathrow' }, h('div', {}, h('strong', {}, 'Have an exam date?'), h('div', { class: 'muted' }, 'Set it and get a weekly study plan.')), link('#/plan', 'Set the date', 'btn small ghost'))); };
 
+  /* the next 7 days from what you need now: cards due, your weakest topic, saved mistakes, the next course step; a full test when the exam is near */
+  A.weekPlan = () => {
+    const due = A.dueIds ? A.dueIds().length : 0, mist = Store.dueMistakes().length, weak = weakTopics()[0], nc = A.nextCourseStep ? A.nextCourseStep() : null, n = examDays();
+    const slots = [
+      [due ? `Flashcards: ${due} due` : 'Flashcards: new cards', '#/review'],
+      weak ? ['Weak spot: ' + (A.topicLabels[weak[0]] || weak[0]), '#/weak'] : nc ? ['Course: ' + nc.info.label, nc.info.href] : ['Mixed review', '#/course/mix'],
+      ['Listening set and dictation', '#/skills/listening'],
+      ['Writing task: plan, write, analyse', '#/skills/writing'],
+      mist ? [`Mistakes: ${mist} due`, '#/mistakes/practice'] : ['A vocabulary game', '#/vgames'],
+      ['Speaking set and pronunciation', '#/skills/speaking'],
+      n != null && n >= 0 && n <= 14 ? ['One full timed test', '#/mock'] : ['Rest, or ten minutes of cards', '#/review']
+    ];
+    return cardBlock('Your next 7 days', h('p', { class: 'muted' }, 'Built from what you need now. It changes as you practise.'), h('div', { class: 'steps' }, slots.map(([t, href], i) => {
+      const d = new Date(midnight().getTime() + i * DAY);
+      return h('div', { class: 'step' }, h('span', { class: 'dot' }, i === 0 ? 'Today' : d.toLocaleDateString('en-GB', { weekday: 'short' })), h('div', {}, h('strong', {}, t)), link(href, 'Open', 'btn small ghost'));
+    })));
+  };
+
   A.routes.plan = () => {
     const ex = Store.state.exam, date = ex && ex.date, n = date ? daysTo(date) : null;
     const input = h('input', { type: 'date', value: date || '', min: Store.today(), 'aria-label': 'Exam date' });
@@ -55,7 +73,7 @@
       ];
     }
     view(back('#/mock', 'Exams'), h('h1', {}, 'Exam plan'), h('p', { class: 'lead' }, 'Tell the site when your exam is and it will spread what is left over the weeks you have.'),
-      cardBlock('Exam date', row), ...body.filter(Boolean));
+      cardBlock('Exam date', row), A.weekPlan(), ...body.filter(Boolean));
   };
 
   /* ---------- weak spots: questions only from the topics you get wrong most ---------- */

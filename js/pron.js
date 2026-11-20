@@ -32,6 +32,7 @@
     return h('div', { class: 'item' }, h('p', { class: 'q' }, text), h('div', { class: 'row' }, say, slow, btn), mine, out);
   }
 
+  A.pronSentence = sentence;
   A.routes.pronunciation = (id) => {
     const groups = C1.pron || [];
     const g = groups.find((x) => x.id === id);

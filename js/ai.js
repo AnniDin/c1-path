@@ -271,14 +271,24 @@
       const earlier = turns.slice(0, -1).map((m) => (m.role === 'user' ? 'Learner: ' : 'Tutor: ') + String(m.text).slice(0, 800)).join('\n');
       const now = String((turns[turns.length - 1] || {}).text || '').slice(0, 800);
       const user = (earlier ? `Earlier in this chat:\n${earlier}\n\n` : '') + `The learner's message now. Answer exactly this, in English, without greeting or introducing yourself:\n${now}`;
+      /* a saved answer to the same exercise or first question is used only when the provider cannot answer (busy, over quota, offline): a fresh answer is always tried first */
+      const ck = (exercise ? 'x|' + String(screen).slice(0, 500) : history.length === 1 ? 'q|' + now : '').toLowerCase();
+      const hit = ck && AI.cacheGet(ck);
       const system = TUTOR + ' ' + rule + seen + grounded;
-      let out = await call(system, user, 700);
+      let out;
+      try { out = await call(system, user, 700); } catch (e) { if (hit) return hit; throw e; }
       /* the code checks what it can: an answer in Spanish, or a greeting that ignores the question, gets ONE more try with the fault named */
       const fault = AI.fault(out, now);
       if (fault) { try { const again = await call(system, user + '\n\nYour previous answer was rejected: ' + fault + ' Answer the question now.', 700); if (!AI.fault(again, now)) out = again; } catch (e) { /* keep the first answer */ } }
       /* an exercise the rules forbid is removed by the code, whatever the model did */
       if (!/may end with one check question/.test(rule)) out = out.replace(/\n*^Try it:.*$/gim, '').trim();
+      if (ck && out && !AI.fault(out, now)) AI.cachePut(ck, out);
       return out;
+    },
+    /* the last 40 answers worth reusing, for 30 days, in this browser only */
+    cacheGet(k) { try { const e = (JSON.parse(get('c1path.aicache') || '{}'))[k]; return e && Date.now() - e[0] < 30 * 864e5 ? e[1] : ''; } catch (e) { return ''; } },
+    cachePut(k, v) {
+      try { const all = JSON.parse(get('c1path.aicache') || '{}'); all[k] = [Date.now(), v]; const keys = Object.keys(all).sort((a, b) => all[b][0] - all[a][0]); keys.slice(40).forEach((x) => delete all[x]); put('c1path.aicache', JSON.stringify(all)); } catch (e) { /* optional */ }
     },
     /* why an answer is not acceptable ('' when it is): Spanish instead of English, or a greeting/introduction instead of an answer */
     fault(answer, question) {

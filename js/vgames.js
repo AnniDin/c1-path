@@ -110,6 +110,7 @@
   const MODES = {
     order: ['Word order', 'The words of an example sentence come shuffled: tap them back into order.', 8],
     spot: ['Spot the slip', 'Does it sound natural to a UK English speaker, or is it a typical slip?', 10],
+    say: ['Say it', 'Pica says an example sentence, you say it, and you see which words were understood (Chrome or Edge).', 5],
     duel: ['Duel with Pica', 'Five questions, you against Pica. Win more of them than she does.', 5],
     match: ['Match the pairs', 'Six expressions and six meanings: pair them up.', 6],
     type: ['Type it', 'You see the meaning. Type the expression from memory.', 10],
@@ -147,7 +148,7 @@
     }
     function finish() {
       const right1 = Math.max(0, cards.length - slips);
-      Store.record('v-games', right1, cards.length);
+      Store.record('v-games', right1, cards.length); Store.setScore('vg:match', right1, cards.length);
       box.append(h('div', { class: 'card', role: 'status' }, h('div', { class: 'score' }, slips ? `${slips} slip${slips === 1 ? '' : 's'}` : 'No slips'), h('p', { class: 'muted' }, slips ? 'Look at the pairs you hesitated on, then play again.' : 'Clean round. Try a typing game next.'),
         h('div', { class: 'row' }, h('button', { class: 'btn', onclick: () => A.route() }, 'Play again'), A.link('#/vgames', 'Other games', 'btn ghost'))));
     }
@@ -159,7 +160,7 @@
     const items = mode === 'spot' ? window.VGames.spot(MODES.spot[2], A.shuffle) : window.VGames.build(mode, poolFor(group), MODES[mode][2], A.shuffle, A.exOf, A.allCards);
     if (items.length < 4) { A.view(A.back('#/vgames', 'Vocabulary games'), h('h1', {}, MODES[mode][0]), h('p', {}, 'Not enough suitable cards in this set for this game. Try another game or "All vocabulary".')); return; }
     A.view(A.back('#/vgames', 'Vocabulary games'), h('h1', {}, MODES[mode][0]), h('p', { class: 'muted' }, MODES[mode][1] + (group === 'last' ? ' Only with the cards you have just studied.' : '')),
-      quiz(items, { source: { topic: 'v-games', label: 'Vocabulary games · ' + MODES[mode][0], href: '#/vgames/' + mode + (group ? '/' + group : '') }, onRetry: () => A.route(), onScore: (c, t) => Store.record('v-games', c, t) }));
+      quiz(items, { source: { topic: 'v-games', label: 'Vocabulary games · ' + MODES[mode][0], href: '#/vgames/' + mode + (group ? '/' + group : '') }, onRetry: () => A.route(), onScore: (c, t) => { Store.record('v-games', c, t); Store.setScore('vg:' + mode, c, t); } }));
   }
 
   /* Duel with Pica: five questions, you and Pica answer each one; the one with more right answers wins the duel. Pica's level is chosen (she is right 50, 70 or 90% of the time). */
@@ -191,7 +192,7 @@
         h('button', { class: 'btn', type: 'button', onclick: () => { i++; i < rounds ? ask() : finish(); } }, i + 1 < rounds ? 'Next question' : 'See the result'));
     }
     function finish() {
-      Store.record('v-games', you, rounds);
+      Store.record('v-games', you, rounds); Store.setScore('vg:duel', you, rounds);
       if (wrong.length) Store.logResults(wrong, { topic: 'v-games', label: 'Vocabulary games · Duel with Pica', href: '#/vgames/duel' });
       const won = you > pica, tie = you === pica;
       setFace(won ? 'sad' : tie ? 'idle' : 'happy');
@@ -205,13 +206,21 @@
     ask();
   }
 
+  /* Say it: the pronunciation lab's sentence widget (listen, record, see what the recogniser understood) with example sentences of the cards */
+  function say(group) {
+    if (!A.pronSentence) return A.notFound();
+    const texts = A.sample(poolFor(group).map((c) => (A.exOf(c)[0] || '').replace(/\[\[|\]\]/g, '').trim()).filter((x) => { const n = x.split(/\s+/).length; return n >= 4 && n <= 14; }), MODES.say[2]);
+    A.view(A.back('#/vgames', 'Vocabulary games'), h('h1', {}, MODES.say[0]), h('p', { class: 'muted' }, MODES.say[1]), ...texts.map((t) => A.pronSentence(t, 'cards')), h('div', { class: 'row' }, h('button', { class: 'btn', onclick: () => A.route() }, 'Other sentences'), A.link('#/vgames', 'Other games', 'btn ghost')));
+  }
+
   function hub() {
     const mine = A.allCards.filter((c) => Store.card(c.id)).length, using = pref() === 'all' || mine < 12 ? 'all the vocabulary' : `the ${mine} cards you have started`;
-    const card = (m) => h('a', { class: 'card', href: '#/vgames/' + m }, h('h3', { style: 'margin:0 0 .3em' }, MODES[m][0]), h('p', { class: 'muted', style: 'margin:0' }, MODES[m][1]));
+    const best = (m) => { const s = Store.score('vg:' + m); return s ? h('span', { class: 'chip best' }, 'best ' + Math.round(s.p * 100) + '%') : null; };
+    const card = (m) => h('a', { class: 'card', href: '#/vgames/' + m }, h('h3', { style: 'margin:0 0 .3em' }, MODES[m][0], ' ', best(m)), h('p', { class: 'muted', style: 'margin:0' }, MODES[m][1]));
     A.view(A.back('#/vocab', 'Vocabulary'), h('h1', {}, 'Vocabulary games'),
       h('p', { class: 'lead' }, 'The same words, in different ways. Games never change when a card is due, so play as many or as few as you like.'),
       h('p', { class: 'muted' }, `Playing with ${using}. `, mine >= 12 ? h('button', { class: 'linkbtn', onclick: () => { setPref(pref() === 'all' ? 'mine' : 'all'); A.route(); } }, pref() === 'all' ? 'Use only my started cards' : 'Use all the vocabulary') : null),
-      h('div', { class: 'grid' }, ['duel', 'mix', 'match', 'order', 'spot', 'type', 'gap', 'mean', 'hear'].map(card)),
+      h('div', { class: 'grid' }, ['duel', 'mix', 'match', 'order', 'spot', 'say', 'type', 'gap', 'mean', 'hear'].map(card)),
       h('p', {}, h('label', { class: 'row' }, 'Only one group: ', (() => {
         const sel = h('select', { 'aria-label': 'Group', onchange: () => { if (sel.value) sessionStorage.setItem('c1path.vggroup', sel.value); else sessionStorage.removeItem('c1path.vggroup'); } },
           h('option', { value: '' }, 'All (default)'), ...C1.vocab.map((g) => h('option', { value: g.id }, g.title)));
@@ -225,6 +234,6 @@
     if (!MODES[mode]) return A.notFound();
     let g = group; if (!g) { try { g = sessionStorage.getItem('c1path.vggroup') || ''; } catch (e) { g = ''; } }
     if (g && g !== 'last' && !C1.vocab.some((x) => x.id === g)) g = '';
-    return mode === 'match' ? match(g) : mode === 'duel' ? duel(g) : play(mode, g);
+    return mode === 'match' ? match(g) : mode === 'duel' ? duel(g) : mode === 'say' ? say(g) : play(mode, g);
   };
 })();
