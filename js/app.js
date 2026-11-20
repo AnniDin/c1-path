@@ -488,7 +488,7 @@ window.App = { routes: {}, cleanup: [] };
       quiz(items, { source: { topic: 'v-quiz', label: g ? g.title + ' quiz' : 'Vocabulary quiz', href: '#/vquiz' + (group ? '/' + group : '') }, onRetry: () => vocabQuiz(group), onScore: (c, t, res) => { Store.record('v-quiz', c, t); (res || []).forEach((r) => { const u = r.item && r.item.uid; if (/^v:/.test(u || '')) Store.markSeen(u.slice(2)); }); } }));
   }
 
-  const CARD_STYLE = 'c1path.cardstyle', CARD_STYLES = [['mix', 'in a mix of ways'], ['meaning', 'meaning, then the expression'], ['phrase', 'the expression, then the meaning'], ['choose', 'by choosing'], ['type', 'by typing']];
+  const CARD_STYLE = 'c1path.cardstyle', CARD_STYLES = [['mix', 'in a mix of ways'], ['meaning', 'meaning, then the expression'], ['choose', 'by choosing'], ['type', 'by typing']];
   const cardStyle = () => { try { const m = localStorage.getItem(CARD_STYLE); return CARD_STYLES.some((x) => x[0] === m) ? m : 'mix'; } catch (e) { return 'mix'; } };
   function review(group, mode) {
     const dueNow = (group ? dueAll().filter((id) => cardById[id].group === group) : dueAll()).slice(0, Store.reviewCap());
@@ -526,17 +526,12 @@ window.App = { routes: {}, cleanup: [] };
       const id = queue[0], c = cardById[id];
       box.append(h('p', { class: 'muted' }, `${queue.length} left · ${c.groupTitle}`));
       /* the same card is asked in different ways, so the review does not become a routine (the learner can fix one way) */
-      let how = cardStyle() === 'mix' ? ['meaning', 'meaning', 'phrase', 'choose', 'type'][Math.floor(Math.random() * 5)] : cardStyle();
-      /* showing the expression and asking its meaning only makes sense for a card you have met: a new card is asked the usual way */
-      if (how === 'phrase' && !Store.isSeen(id)) how = 'meaning';
+      const how = cardStyle() === 'mix' ? ['meaning', 'meaning', 'choose', 'type'][Math.floor(Math.random() * 4)] : cardStyle();
       const eg = exOf(c)[Math.floor(Math.random() * exOf(c).length)];
       const revealBtn = h('div', {}, h('button', { class: 'btn' + (how === 'choose' || how === 'type' ? ' ghost' : ''), 'data-act': 'reveal', onclick: () => reveal() }, 'Show answer'), h('span', { class: 'muted', style: 'margin-left:10px' }, 'Space reveals · 1–4 rates (optional)'));
       const norm = (s) => s.toLowerCase().replace(/\(.*?\)/g, ' ').replace(/\b(sb|sth|somebody|something|someone|one's|your)\b/g, ' ').replace(/[^a-z' ]/g, ' ').replace(/\s+/g, ' ').trim();
       const front = h('div', { class: 'card flash' });
-      if (how === 'phrase') {
-        front.append(h('div', { class: 'muted' }, h('span', { class: 'tag' }, 'Expression → meaning'), ' What does it mean? Say it in your head, then press Show answer.'), h('div', { class: 'big hl' }, c.phrase, ' ', phraseLine(c)),
-          h('div', { class: 'eg', html: eg.replace(/\[\[(.+?)\]\]/g, '<em>$1</em>') }), revealBtn);
-      } else {
+      {
         front.append(h('div', { class: 'muted' }, how === 'type' ? 'Type the expression that fits the meaning and the gap.' : how === 'choose' ? 'Choose the expression that fits the meaning and the gap.' : 'Which expression fits? Try to remember it before you look.'),
           h('div', { class: 'big' }, c.meaning), h('div', { class: 'eg', html: eg.replace(/\[\[(.+?)\]\]/g, '<span class="blank"></span>') }));
         if (how === 'choose') {
