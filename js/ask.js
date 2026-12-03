@@ -111,12 +111,14 @@
     const shown = screen || (withPage.checked ? onScreen() : '');
     await run(shown);
   }
+  /* the question for the answer from the lessons: a follow-up ("and why?") finds nothing alone, so the previous question goes with it */
+  const localQ = () => { const us = history.filter((m) => m.role === 'user').map((m) => m.text), cur = us[us.length - 1] || ''; return window.PicaLocal && PicaLocal.search(cur).length || us.length < 2 ? cur : us[us.length - 2] + ' ' + cur; };
   /* answers the last question; if it still fails after the automatic tries, the question stays and "Try again" asks it once more */
   async function run(screen) {
     /* no AI key: Pica answers from the lessons, tricks and vocabulary of the site, on this device */
     if (!AI.configured() && window.PicaLocal) {
       const last = history[history.length - 1];
-      history.push({ role: 'tutor', text: /^Exercise question:/.test(screen || '') ? PicaLocal.explain(screen) : PicaLocal.answer(last ? last.text : '') });
+      history.push({ role: 'tutor', text: /^Exercise question:/.test(screen || '') ? PicaLocal.explain(screen) : PicaLocal.answer(localQ()) });
       msg.textContent = ''; portrait.replaceChildren(pica('happy')); draw(); return;
     }
     msg.textContent = 'Pica is thinking…'; portrait.replaceChildren(pica('think')); send.disabled = true; draw();
@@ -124,7 +126,7 @@
     try { history.push({ role: 'tutor', text: await AI.chat(history, screen) }); msg.textContent = ''; }
     catch (e) {
       /* after the automatic tries: try again, or take an answer from the lessons of the site (no AI needed) */
-      const local = () => { const last = history[history.length - 1]; history.push({ role: 'tutor', text: /^Exercise question:/.test(screen || '') && window.PicaLocal ? PicaLocal.explain(screen) : PicaLocal.answer(last ? last.text : '') }); msg.textContent = ''; draw(); };
+      const local = () => { const last = history[history.length - 1]; history.push({ role: 'tutor', text: /^Exercise question:/.test(screen || '') && window.PicaLocal ? PicaLocal.explain(screen) : PicaLocal.answer(localQ()) }); msg.textContent = ''; draw(); };
       msg.replaceChildren(...[e.message + ' ', AI.configured() ? h('button', { class: 'btn small', type: 'button', onclick: () => run(screen) }, 'Try again') : null, window.PicaLocal ? h('button', { class: 'btn small ghost', type: 'button', onclick: local }, 'Answer from the lessons') : null].filter(Boolean));
     }
     AI.onRetry = null;
