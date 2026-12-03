@@ -592,8 +592,16 @@ window.App = { routes: {}, cleanup: [] };
         h('div', { class: 'callout' }, h('strong', {}, 'Strategy'), h('div', { html: p.strategy })),
         App.picaTip ? App.picaTip(id) : null,
         App.taskTricks ? App.taskTricks(id) : null,
-        sectionHead('Sets', `${setsDone(p)} of ${p.sets.length} completed`),
-        h('p', { class: 'muted' }, 'Sets are listed from easier to harder, so work from the top. The difficulty is an expert estimate of how hard the questions are.'),
+        (() => {
+          /* the sets suggested from your progress in this exam part */
+          const rec = App.recommendedSets ? App.recommendedSets(id) : [];
+          return rec.length ? h('div', {}, sectionHead('Recommended for you', 'Chosen from your scores in this part'),
+            h('div', { class: 'grid' }, rec.map(({ i, why }) => h('a', { class: 'card rec', href: `#/practice/${id}/${i}` },
+              h('div', {}, h('span', { class: 'tag ok' }, why), ' ', App.levelChip ? App.levelChip(App.setLevel(id, i)) : null, scoreChip(setKey(id, i))),
+              h('h3', { style: 'margin:.4em 0 .2em' }, p.sets[i].title), h('p', { class: 'muted', style: 'margin:0' }, p.sets[i].note || ''))))) : null;
+        })(),
+        sectionHead('All sets', `${setsDone(p)} of ${p.sets.length} completed`),
+        h('p', { class: 'muted' }, 'Sets are listed from easier to harder. The difficulty is an expert estimate of how hard the questions are.'),
         h('div', { class: 'grid' }, (App.setOrder ? App.setOrder(id) : p.sets.map((_, i) => i)).map((i) => { const s = p.sets[i];
           return h('a', { class: 'card', href: `#/practice/${id}/${i}` }, h('div', {}, App.levelChip ? App.levelChip(App.setLevel(id, i)) : null, scoreChip(setKey(id, i)) || h('span', { class: 'chip' }, 'new')),
             h('h3', { style: 'margin:.4em 0 .2em' }, s.title), h('p', { class: 'muted', style: 'margin:0' }, s.note || '')); })));

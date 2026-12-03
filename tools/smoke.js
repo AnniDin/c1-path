@@ -362,6 +362,9 @@ const check = (name, cond, info) => { if (cond) ok++; else { failed++; console.e
     render('#/vgames'); check('the games hub lists the new games', /Duel with Pica/.test(app.textContent) && /Word order/.test(app.textContent) && /Spot the slip/.test(app.textContent));
     render('#/vgames/say'); check('Say it opens with example sentences to say', /Say it/.test(app.textContent) && /Listen/.test(app.textContent));
     render('#/plan'); check('the plan page lists the next 7 days', /Your next 7 days/.test(app.textContent) && /Today/.test(app.textContent));
+    /* 5c. a practice page recommends sets from progress: a start for a new learner, a step up after a pass */
+    st.scores = {}; st.stats = {}; render('#/practice/cloze'); check('Open cloze recommends sets for a new learner', /Recommended for you/.test(app.textContent) && /good place to start/.test(app.textContent));
+    S.setScore('cloze/0', 9, 10); render('#/practice/cloze'); check('after a pass the recommendation steps up or retries', /Recommended for you/.test(app.textContent) && /(step up|Another set at your level|Retry)/.test(app.textContent) && !/good place to start/.test(app.textContent));
     /* 6. every typed exercise says what to do about contractions */
     ['kwt', 'cloze', 'wf'].forEach((pid) => { const p = sb.C1.practice.find((x) => x.id === pid); if (!p) return; render('#/practice/' + pid + '/0'); check('typed exercises (' + pid + ') state the contraction rule', /Contractions:/.test(app.textContent)); });
     /* 5. the game with just the cards of the session */

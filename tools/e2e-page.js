@@ -33,7 +33,7 @@
 
   /* ---------- 2. the difficulty ladder is visible ---------- */
   await go(w, '#/practice/mcq');
-  const chips = $$(w, '#app .card .chip.lv').map((c) => ['Warm-up', 'Easier', 'Medium', 'Harder', 'Hardest'].indexOf(c.textContent.trim()));
+  const chips = $$(w, '#app .card:not(.rec) .chip.lv').map((c) => ['Warm-up', 'Easier', 'Medium', 'Harder', 'Hardest'].indexOf(c.textContent.trim()));
   ok('practice sets are listed from easier to harder', chips.length >= 10 && chips.every((v, i) => !i || v >= chips[i - 1]), chips.join());
 
   /* ---------- 3. a perfect quiz: praise, no "null", clickable next steps, announced result ---------- */

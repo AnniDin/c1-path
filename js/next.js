@@ -23,6 +23,18 @@
   /* the undone set whose difficulty is closest to the target (a tie goes to the easier one) */
   const pickAt = (type, target, exclude) => setOrder(type).filter((j) => j !== exclude && !done(type, j))
     .sort((a, b) => Math.abs(setLevel(type, a) - target) - Math.abs(setLevel(type, b) - target) || setLevel(type, a) - setLevel(type, b))[0];
+  /* the sets to do next in one exam part, from the learner's progress: a set due for retry, then one step harder than the level passed
+     (or the same level when accuracy here is low), then another at that level. Returns [{ i, why }], at most 3. */
+  A.recommendedSets = (type) => {
+    const out = [], add = (i, why) => { if (i != null && !out.some((x) => x.i === i)) out.push({ i, why }); };
+    const rt = retryDue().find((x) => x.type === type);
+    if (rt) add(rt.i, `Retry: you scored ${Math.round(rt.p * 100)}% ${rt.days} day${rt.days === 1 ? '' : 's'} ago`);
+    const c = competence(type), st = (Store.state.stats || {})['u-' + type], acc = st && st.t >= 5 ? st.c / st.t : null;
+    const target = !c ? 2 : acc != null && acc < 0.6 ? c : Math.min(5, c + 1);
+    add(pickAt(type, target), !c ? 'A good place to start: not too hard' : acc != null && acc < 0.6 ? `Consolidate: your accuracy here is ${Math.round(acc * 100)}%` : 'A step up from the level you have passed');
+    add(pickAt(type, c || 2), 'Another set at your level');
+    return out.slice(0, 3);
+  };
   const sameLevel = (type, i) => setOrder(type).find((j) => j !== i && !done(type, j) && setLevel(type, j) === setLevel(type, i));
   const leastPracticed = (not) => C1.practice.filter((p) => p.id !== not).map((p) => ({ id: p.id, title: p.title, n: p.sets.length, d: p.sets.filter((_, i) => done(p.id, i)).length }))
     .sort((a, b) => a.d / a.n - b.d / b.n)[0];
