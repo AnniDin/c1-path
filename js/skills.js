@@ -167,8 +167,7 @@
       const it = m.item, extra = h('div');
       return h('div', { class: 'card mistake' },
         h('div', { class: 'row', style: 'justify-content:space-between' },
-          h('div', {}, link(m.href, m.label, 'tag'), m.count > 1 ? h('span', { class: 'chip' }, `missed ×${m.count}`) : null, h('span', { class: 'chip' }, fmtDate(m.ts)),
-            m.right ? h('span', { class: 'chip best' }, 'half solved: one more right answer clears it') : null),
+          h('div', {}, link(m.href, m.label, 'tag'), m.count > 1 ? h('span', { class: 'chip' }, `missed ×${m.count}`) : null, h('span', { class: 'chip' }, fmtDate(m.ts)),),
           h('div', { class: 'row' },
             h('button', { class: 'btn small ghost', onclick: () => { Store.addNote({ title: 'Mistake: ' + m.label, text: `${strip(promptHtml(it))}\nMy answer: ${m.given || '(blank)'}\nCorrect: ${correctText(it)}\n${strip(it.why || '')}`, tag: 'Mistakes', href: '#/mistakes' }); toast('Saved to notes'); } }, '＋ Note'),
             AI.configured() ? h('button', { class: 'btn small ghost', onclick: async (e) => {
@@ -215,7 +214,7 @@
     const n = Store.mistakes().length, nDue = Store.dueMistakes().length;
     const modeBar = h('div', { class: 'row', role: 'group', 'aria-label': 'How to list the mistakes' }), topBox = h('div'), chipsBox = h('div', {}, chips);
     view(back('#/progress', 'Review'), h('h1', {}, 'My mistakes'),
-      h('p', { class: 'lead' }, 'Every question you answered wrongly is saved here with the correct answer and the reason. A mistake comes back a day after the slip and again three days after your first right answer; after two right answers it disappears, so this list shows what you still need to learn.'),
+      h('p', { class: 'lead' }, 'Every question you answered wrongly is saved here with the correct answer and the reason. A mistake comes back a day after the slip; one right answer clears it, so this list shows what you still need to learn.'),
       h('div', { class: 'row' },
         n ? link('#/mistakes/practice', `Practise ${Math.min(n, mistN())} by priority` + (nDue ? ` (${nDue} due today)` : ''), 'btn') : null,
         n ? mistPicker(() => mistakes()) : null,
@@ -242,13 +241,12 @@
     const items = byPriority(mine).slice(0, mistN()).flatMap((m) => [Engine.recording(m.item), m.item].filter(Boolean));
     if (!items.length) { location.hash = '#/mistakes'; return; }
     view(back('#/mistakes', 'My mistakes'), h('h1', {}, title ? 'Practise: ' + title : 'Practise your mistakes'),
-      h('p', { class: 'muted' }, 'Answer correctly twice (in two sessions) and a mistake leaves your list. The ones shown first are those due today, then the ones you miss most often.'),
+      h('p', { class: 'muted' }, 'Answer correctly once and a mistake leaves your list. The ones shown first are those due today, then the ones you miss most often.'),
       h('div', { class: 'row' }, mistPicker(() => mistakePractice(cause))),
       quiz(items, { source: { topic: 'retry', label: 'Mistake practice', href: '#/mistakes' }, onRetry: () => mistakePractice(cause), onScore: (c, t, res) => {
         Store.record('retry', c, t);
-        /* said plainly: a mistake needs two right answers, so a first right answer leaves it half solved */
-        const right = (res || []).filter((r) => r.ok && r.item), left = right.filter((r) => Store.state.mistakes[Store.itemId(r.item)]).length;
-        if (right.length) toast(`${right.length - left} cleared, ${left} half solved (one more right answer, in a few days, clears ${left === 1 ? 'it' : 'them'}).`);
+        const right = (res || []).filter((r) => r.ok && r.item).length;
+        if (right) toast(`${right} mistake${right === 1 ? '' : 's'} cleared.`);
       } }));
   }
 

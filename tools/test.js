@@ -204,7 +204,7 @@ const sync = (a, b) => { b.Store.mergeData(a.Store.exportData()); a.Store.mergeD
   const m = D.Store.mistakes()[0]; m.due = Date.now() - 1;
   eq('and is due once the day has passed', D.Store.dueMistakes().length, 1);
   D.Store.logResults([{ ok: true, item }], { topic: 't', label: 'T', href: '#/' });
-  eq('one right answer pushes it three days out', [D.Store.dueMistakes().length, D.Store.mistakes().length, m.due > Date.now() + 2 * 864e5], [0, 1, true]);
+  eq('one right answer clears it', [D.Store.dueMistakes().length, D.Store.mistakes().length], [0, 0]);
 }
 
 /* --- the emails: the trick of the week and the monthly summary --- */

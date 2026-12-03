@@ -173,7 +173,7 @@
       let hsh = 5381; for (let i = 0; i < str.length; i++) hsh = ((hsh * 33) ^ str.charCodeAt(i)) >>> 0;
       return 'm' + hsh.toString(36);
     },
-    /* results: [{ ok, given, item }]. A wrong answer is saved; a mistake is cleared after two correct answers. */
+    /* results: [{ ok, given, item }]. A wrong answer is saved; a mistake is cleared by one correct answer. */
     logResults(results, source) {
       results.forEach((r) => {
         if (!r.item) return;
@@ -185,15 +185,14 @@
           };
         } else if (m) {
           bump('mistakes', 1);
-          m.right = (m.right || 0) + 1;
-          if (m.right >= 2) { delete state.mistakes[id]; bury('m', id); } else m.due = Date.now() + 3 * DAY; // seen once: ask again in 3 days
+          delete state.mistakes[id]; bury('m', id); // one right answer clears it: saving the slip was already the spaced repetition
         }
       });
       const ids = Object.keys(state.mistakes);
       if (ids.length > 400) ids.sort((a, b) => state.mistakes[a].ts - state.mistakes[b].ts).slice(0, ids.length - 400).forEach((k) => delete state.mistakes[k]);
       save();
     },
-    /* mistakes come back on a schedule: a day after the slip, then 3 days after the first right answer. Older records have no date and count as due. */
+    /* a mistake comes back a day after the slip, until a right answer clears it. Older records have no date and count as due. */
     dueMistakes() { return Store.mistakes().filter((m) => (m.due || 0) <= Date.now()); },
     mistakes() { return Object.values(state.mistakes).sort((a, b) => b.ts - a.ts); },
     removeMistake(id) { delete state.mistakes[id]; bury('m', id); save(); },

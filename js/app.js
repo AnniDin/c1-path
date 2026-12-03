@@ -866,7 +866,7 @@ window.App = { routes: {}, cleanup: [] };
           h('div', { class: 'grid' },
             h('div', { class: 'card' }, h('span', { class: 'tag' }, '1 · Understand'), h('p', {}, 'Every topic starts with the reason behind the language, so a rule stops being something to memorise. Every exercise comes with an explanation of why the answer is right.')),
             h('div', { class: 'card' }, h('span', { class: 'tag' }, '2 · Practise'), h('p', {}, 'Vocabulary, grammar, exam tasks, Listening, Speaking and Writing, always in the format of the real exam.')),
-            h('div', { class: 'card' }, h('span', { class: 'tag' }, '3 · Review'), h('p', {}, 'Flashcards come back just before you would forget them, and every mistake is saved with its explanation until you get it right twice.'))),
+            h('div', { class: 'card' }, h('span', { class: 'tag' }, '3 · Review'), h('p', {}, 'Flashcards come back just before you would forget them, and every mistake is saved with its explanation until you get it right once.'))),
           h('p', { class: 'muted' }, 'No website can give an official mark. Here you get practice, explanations and honest self-assessment tools.')
         ]
       },
